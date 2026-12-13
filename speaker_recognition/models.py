@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from speaker_recognition.const import (
     DEFAULT_ACCESS_LOG,
+    DEFAULT_API_TOKEN,
     DEFAULT_EMBEDDINGS_DIR,
     DEFAULT_HOST,
     DEFAULT_LOG_LEVEL,
@@ -19,6 +20,7 @@ class Config(BaseModel):
     log_level: str = DEFAULT_LOG_LEVEL
     access_log: bool = DEFAULT_ACCESS_LOG
     embeddings_directory: str = DEFAULT_EMBEDDINGS_DIR
+    api_token: str = DEFAULT_API_TOKEN
 
     class ConfigDict:
         """Pydantic configuration."""

@@ -24,7 +24,7 @@ RUN apk add --no-cache \
 COPY pyproject.toml ./
 COPY speaker_recognition ./speaker_recognition
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /usr/local/bin/uv
 
 RUN uv pip install --system --no-cache --index-strategy unsafe-best-match --break-system-packages -e ".[server]"
 

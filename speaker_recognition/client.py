@@ -16,15 +16,21 @@ from speaker_recognition.models import (
 class SpeakerRecognitionClient:
     """Client for interacting with the speaker recognition API."""
 
-    def __init__(self, base_url: str, timeout: float = 30.0):
+    def __init__(
+        self, base_url: str, timeout: float = 30.0, api_token: Optional[str] = None
+    ):
         """Initialize the client.
 
         Args:
             base_url: Base URL of the speaker recognition API
             timeout: Request timeout in seconds
+            api_token: Optional bearer token for API authentication
         """
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
+        self._headers = (
+            {"Authorization": f"Bearer {api_token}"} if api_token else None
+        )
         self._client: Optional[httpx.AsyncClient] = None
 
     async def __aenter__(self) -> "SpeakerRecognitionClient":
@@ -32,6 +38,7 @@ class SpeakerRecognitionClient:
         self._client = httpx.AsyncClient(
             base_url=self._base_url,
             timeout=self._timeout,
+            headers=self._headers,
         )
         return self
 
@@ -55,6 +62,7 @@ class SpeakerRecognitionClient:
             self._client = httpx.AsyncClient(
                 base_url=self._base_url,
                 timeout=self._timeout,
+                headers=self._headers,
             )
         return self._client
 
@@ -116,15 +124,21 @@ class SpeakerRecognitionClient:
 class SyncSpeakerRecognitionClient:
     """Synchronous client for interacting with the speaker recognition API."""
 
-    def __init__(self, base_url: str, timeout: float = 30.0):
+    def __init__(
+        self, base_url: str, timeout: float = 30.0, api_token: Optional[str] = None
+    ):
         """Initialize the synchronous client.
 
         Args:
             base_url: Base URL of the speaker recognition API
             timeout: Request timeout in seconds
+            api_token: Optional bearer token for API authentication
         """
         self._base_url = base_url.rstrip("/")
         self._timeout = timeout
+        self._headers = (
+            {"Authorization": f"Bearer {api_token}"} if api_token else None
+        )
         self._client: Optional[httpx.Client] = None
 
     def __enter__(self) -> "SyncSpeakerRecognitionClient":
@@ -132,6 +146,7 @@ class SyncSpeakerRecognitionClient:
         self._client = httpx.Client(
             base_url=self._base_url,
             timeout=self._timeout,
+            headers=self._headers,
         )
         return self
 
@@ -153,6 +168,7 @@ class SyncSpeakerRecognitionClient:
             self._client = httpx.Client(
                 base_url=self._base_url,
                 timeout=self._timeout,
+                headers=self._headers,
             )
         return self._client
 

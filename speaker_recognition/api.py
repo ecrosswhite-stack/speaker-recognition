@@ -1,8 +1,9 @@
 """FastAPI application for speaker recognition service."""
 
+import hmac
 import logging
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 
 from speaker_recognition.models import (
     ErrorResponse,
@@ -11,6 +12,7 @@ from speaker_recognition.models import (
     RecognitionResult,
     TrainingRequest,
     TrainingResult,
+    config,
 )
 from speaker_recognition.recognizer import recognizer
 
@@ -21,6 +23,21 @@ app = FastAPI(
     description="API for training and recognizing speakers using voice samples",
     version="0.0.0-dev",
 )
+
+
+def _verify_api_token(request: Request) -> None:
+    """Require a bearer token when API token auth is enabled.
+
+    Authentication is enforced only if an API token has been configured
+    (via the API_TOKEN environment variable or the --api-token option).
+    """
+    if config.api_token:
+        authorization = request.headers.get("Authorization", "")
+        expected = f"Bearer {config.api_token}"
+        if not hmac.compare_digest(authorization.encode(), expected.encode()):
+            raise HTTPException(
+                status_code=401, detail="Invalid or missing API token"
+            )
 
 
 @app.get("/health", response_model=HealthResponse, tags=["Health"])
@@ -34,6 +51,7 @@ async def health_check() -> HealthResponse:
     response_model=TrainingResult,
     responses={400: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
     tags=["Training"],
+    dependencies=[Depends(_verify_api_token)],
 )
 async def train(request: TrainingRequest) -> TrainingResult:
     """Train the speaker recognition model."""
@@ -53,6 +71,7 @@ async def train(request: TrainingRequest) -> TrainingResult:
     response_model=RecognitionResult,
     responses={400: {"model": ErrorResponse}, 500: {"model": ErrorResponse}},
     tags=["Recognition"],
+    dependencies=[Depends(_verify_api_token)],
 )
 async def recognize(request: RecognitionRequest) -> RecognitionResult:
     """Recognize speaker from audio data."""

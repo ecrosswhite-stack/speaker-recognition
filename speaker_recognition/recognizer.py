@@ -2,6 +2,7 @@
 
 import base64
 import logging
+import re
 from pathlib import Path
 
 import numpy as np
@@ -65,7 +66,7 @@ class SpeakerRecognizer:
         Returns:
             Preprocessed audio waveform
         """
-        audio_bytes = base64.b64decode(audio_input.audio_data)
+        audio_bytes = base64.b64decode(audio_input.audio_data, validate=True)
         audio_array_int16 = np.frombuffer(audio_bytes, dtype=np.int16).copy()
 
         if audio_array_int16.size == 0:
@@ -97,6 +98,11 @@ class SpeakerRecognizer:
         for sample in request.voice_samples:
             user_id = sample.user
             audio_input = sample.audio
+
+            # Prevent path traversal: user ids are used as embedding filenames
+            if not re.fullmatch(r"[A-Za-z0-9_.-]+", user_id):
+                _LOGGER.error(f"Invalid user id '{user_id}', skipping sample")
+                continue
 
             _LOGGER.info(f"Processing voice sample for user: {user_id}")
 

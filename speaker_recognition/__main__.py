@@ -12,11 +12,13 @@ warnings.filterwarnings("ignore", category=UserWarning, module="webrtcvad")
 from speaker_recognition.api import app  # noqa: E402
 from speaker_recognition.const import (  # noqa: E402
     DEFAULT_ACCESS_LOG,
+    DEFAULT_API_TOKEN,
     DEFAULT_EMBEDDINGS_DIR,
     DEFAULT_HOST,
     DEFAULT_LOG_LEVEL,
     DEFAULT_PORT,
     ENV_ACCESS_LOG,
+    ENV_API_TOKEN,
     ENV_EMBEDDINGS_DIR,
     ENV_HOST,
     ENV_LOG_LEVEL,
@@ -68,6 +70,13 @@ def serve(
         help="Directory to store voice embeddings",
         envvar=ENV_EMBEDDINGS_DIR,
     ),
+    api_token: str = typer.Option(
+        DEFAULT_API_TOKEN,
+        "--api-token",
+        help="Bearer token required to access /train and /recognize "
+        "(empty disables auth)",
+        envvar=ENV_API_TOKEN,
+    ),
 ) -> None:
     """Start the Speaker Recognition Service."""
 
@@ -76,6 +85,7 @@ def serve(
     config.log_level = log_level.upper()
     config.access_log = access_log
     config.embeddings_directory = embeddings_dir
+    config.api_token = api_token
 
     recognizer.embeddings_directory = config.embeddings_directory
 

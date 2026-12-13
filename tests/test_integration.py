@@ -1,6 +1,7 @@
 """Integration tests for speaker recognition API and client."""
 
 import base64
+import socket
 import wave
 from multiprocessing import Process
 from pathlib import Path
@@ -18,15 +19,24 @@ from speaker_recognition.models import (
 
 EXAMPLE_DATA_DIR = Path(__file__).parent.parent / "example_data"
 API_HOST = "127.0.0.1"
-API_PORT = 8765
+
+
+def _find_free_port() -> int:
+    """Find a free port to avoid conflicts with other local services."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind((API_HOST, 0))
+        return int(sock.getsockname()[1])
+
+
+API_PORT = _find_free_port()
 API_BASE_URL = f"http://{API_HOST}:{API_PORT}"
 
 
-def start_api_server():
+def start_api_server(port: int):
     """Start the API server in a subprocess."""
     from speaker_recognition.api import app
 
-    uvicorn.run(app, host=API_HOST, port=API_PORT, log_level="error")
+    uvicorn.run(app, host=API_HOST, port=port, log_level="error")
 
 
 def read_audio_file_as_base64(file_path: Path) -> tuple[str, int]:
@@ -51,11 +61,11 @@ def api_server():
 
     import httpx
 
-    server_process = Process(target=start_api_server)
+    server_process = Process(target=start_api_server, args=(API_PORT,))
     server_process.start()
 
     # Wait for server to be ready with health checks
-    max_attempts = 30
+    max_attempts = 90
     for attempt in range(max_attempts):
         try:
             response = httpx.get(f"{API_BASE_URL}/health", timeout=1.0)
